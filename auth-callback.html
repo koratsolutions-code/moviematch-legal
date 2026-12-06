@@ -1,0 +1,43 @@
+<!doctype html>
+<html lang="es">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <meta name="robots" content="noindex">
+  <meta name="referrer" content="no-referrer">
+  <title>Movie Match</title>
+  <style>
+    body { font-family: system-ui, sans-serif; background: #0f0d1a; color: #e2e8f0; margin: 0; min-height: 100vh; display: grid; place-items: center; text-align: center; }
+    main { padding: 24px; max-width: 360px; }
+    a { color: #a78bfa; font-weight: 600; }
+  </style>
+</head>
+<body>
+  <main>
+    <h1>Movie Match</h1>
+    <p>Volviendo a la app… / Returning to the app…</p>
+    <p><a id="open" href="movie-match://auth/callback">Abrir Movie Match / Open Movie Match</a></p>
+  </main>
+  <script>
+    // Google sign-in relay: Neon Auth only redirects to https pages, so this page
+    // hands the result to the app. Only the two known parameters are forwarded,
+    // and only to the app's own scheme.
+    (function () {
+      var source = new URLSearchParams(window.location.search);
+      var target = new URLSearchParams();
+      var verifier = source.get("neon_auth_session_verifier");
+      var error = source.get("error");
+      if (verifier && verifier.length <= 2048) {
+        target.set("neon_auth_session_verifier", verifier);
+      } else if (error && /^[A-Za-z0-9_.-]{1,100}$/.test(error)) {
+        target.set("error", error);
+      } else {
+        target.set("error", "missing_result");
+      }
+      var appUrl = "movie-match://auth/callback?" + target.toString();
+      document.getElementById("open").setAttribute("href", appUrl);
+      window.location.replace(appUrl);
+    })();
+  </script>
+</body>
+</html>
