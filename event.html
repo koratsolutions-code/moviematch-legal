@@ -1,0 +1,37 @@
+<!doctype html>
+<html lang="es">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <meta name="robots" content="noindex">
+  <meta name="referrer" content="no-referrer">
+  <title>Movie Match</title>
+  <style>
+    body { font-family: system-ui, sans-serif; background: #0f0d1a; color: #e2e8f0; margin: 0; min-height: 100vh; display: grid; place-items: center; text-align: center; }
+    main { padding: 24px; max-width: 360px; }
+    a { color: #a78bfa; font-weight: 600; }
+  </style>
+</head>
+<body>
+  <main>
+    <h1>Movie Match</h1>
+    <p id="text">Abriendo el plan en Movie Match… / Opening the plan in Movie Match…</p>
+    <p><a id="open" href="movie-match://">Abrir Movie Match / Open Movie Match</a></p>
+    <p>Si no tienes la app, pide al organizador que te invite cuando esté disponible en Google Play. / If you don't have the app yet, ask the organizer to invite you once it is on Google Play.</p>
+  </main>
+  <script>
+    // Shared plan link: hands the plan id to the app. Only a UUID is forwarded, and only
+    // to the app's own scheme.
+    (function () {
+      var id = new URLSearchParams(window.location.search).get("id") || "";
+      if (!/^[0-9a-f]{8}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{12}$/i.test(id)) {
+        document.getElementById("text").textContent = "Enlace no válido. / Invalid link.";
+        return;
+      }
+      var appUrl = "movie-match://events/" + id;
+      document.getElementById("open").setAttribute("href", appUrl);
+      window.location.replace(appUrl);
+    })();
+  </script>
+</body>
+</html>
