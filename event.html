@@ -6,31 +6,53 @@
   <meta name="robots" content="noindex">
   <meta name="referrer" content="no-referrer">
   <title>Movie Match</title>
+  <meta property="og:type" content="website">
+  <meta property="og:site_name" content="Movie Match">
+  <meta property="og:title" content="Te invitaron a un plan de cine en Movie Match">
+  <meta property="og:description" content="Abre el plan para ver la película, el cine y la hora. / You are invited to a movie plan.">
+  <meta property="og:image" content="https://koratsolutions.dev/assets/moviematch/og-image.png">
+  <meta property="og:image:width" content="1200">
+  <meta property="og:image:height" content="630">
   <style>
     body { font-family: system-ui, sans-serif; background: #0f0d1a; color: #e2e8f0; margin: 0; min-height: 100vh; display: grid; place-items: center; text-align: center; }
     main { padding: 24px; max-width: 360px; }
     a { color: #a78bfa; font-weight: 600; }
+    .button { display: block; padding: 14px 20px; border: 1px solid #a78bfa; border-radius: 999px; text-decoration: none; }
+    .primary { background: #7c3aed; border-color: #7c3aed; color: #fff; }
+    .note { color: #94a3b8; font-size: 0.85rem; line-height: 1.5; }
   </style>
 </head>
 <body>
   <main>
     <h1>Movie Match</h1>
-    <p id="text">Abriendo el plan en Movie Match… / Opening the plan in Movie Match…</p>
-    <p><a id="open" href="movie-match://">Abrir Movie Match / Open Movie Match</a></p>
-    <p>Si no tienes la app, pide al organizador que te invite cuando esté disponible en Google Play. / If you don't have the app yet, ask the organizer to invite you once it is on Google Play.</p>
+    <p id="text">Te invitaron a un plan de cine. / You are invited to a movie plan.</p>
+    <noscript><p>Activa JavaScript para abrir este plan. / Turn on JavaScript to open this plan.</p></noscript>
+    <p><a id="open" class="button primary" href="movie-match://">Abrir Movie Match / Open Movie Match</a></p>
+    <p><a class="button" href="https://play.google.com/store/apps/details?id=com.koratsolutions.moviematch">Consíguela en Google Play / Get it on Google Play</a></p>
+    <p class="note">Movie Match está en prueba cerrada: por ahora Google Play solo la muestra a los testers invitados. / Movie Match is in a closed test: for now Google Play only shows it to invited testers.</p>
   </main>
   <script>
     // Shared plan link: hands the plan id to the app. Only a UUID is forwarded, and only
-    // to the app's own scheme.
+    // to the app itself.
     (function () {
       var id = new URLSearchParams(window.location.search).get("id") || "";
+      var text = document.getElementById("text");
       if (!/^[0-9a-f]{8}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{12}$/i.test(id)) {
-        document.getElementById("text").textContent = "Enlace no válido. / Invalid link.";
+        text.textContent = "Enlace no válido. / Invalid link.";
         return;
       }
+      text.textContent = "Abriendo el plan en Movie Match… / Opening the plan in Movie Match…";
       var appUrl = "movie-match://events/" + id;
-      document.getElementById("open").setAttribute("href", appUrl);
+      var store = "https://play.google.com/store/apps/details?id=com.koratsolutions.moviematch";
+      // On Android the button falls back to the store when the app is not installed. The automatic
+      // attempt below does not, so nobody is sent to the store without tapping.
+      document.getElementById("open").setAttribute("href", /Android/i.test(navigator.userAgent)
+        ? "intent://events/" + id + "#Intent;scheme=movie-match;package=com.koratsolutions.moviematch;S.browser_fallback_url=" + encodeURIComponent(store) + ";end"
+        : appUrl);
       window.location.replace(appUrl);
+      setTimeout(function () {
+        text.textContent = "Si el plan no se abrió, toca «Abrir Movie Match». / If the plan did not open, tap \"Open Movie Match\".";
+      }, 2500);
     })();
   </script>
 </body>
